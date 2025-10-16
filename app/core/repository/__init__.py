@@ -1,1 +1,1 @@
-from .base import SQLBaseRepository
+from .base import AsyncSQLBaseRepository, SQLBaseRepository

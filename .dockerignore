@@ -116,7 +116,6 @@ celerybeat.pid
 .venv
 .env.example/
 venv/
-.env.example/
 env.bak/
 venv.bak/
 
@@ -160,14 +159,11 @@ cython_debug/
 
 # other unknown ignores
 .github
-README.md
 
 # docker files
 Dockerfile
 docker-compose.yaml
 
-# poetory stuffs
-pyproject.toml
-poetry.lock
-
+# ignore other files
 qnotify_pkg.sh
+.ignore*

@@ -1,39 +1,46 @@
-from contextlib import contextmanager
+from contextlib import asynccontextmanager, contextmanager
 
-from quantum_notify_auth.exceptions import AppException
 from sqlalchemy import create_engine
 from sqlalchemy.exc import DBAPIError, IntegrityError
-from sqlalchemy.ext.declarative import declarative_base
-from sqlalchemy.orm import sessionmaker
+from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
+from sqlalchemy.orm import DeclarativeBase, sessionmaker
 from sqlalchemy.pool import NullPool
 
+from app.core.exceptions import AppException
 from config import settings
 
-connect_args = {
-    "sslmode": "require" if settings.db_ssl else "prefer",
-    "application_name": settings.app_name,
-}
+ssl_mode = "require" if settings.db_ssl else "prefer"
 
-if settings.db_connection_pool:
-    engine = create_engine(
-        settings.SQLALCHEMY_DATABASE_URI,
-        pool_size=15,
-        max_overflow=5,
-        pool_pre_ping=True,
-        connect_args=connect_args,
-    )
-else:
-    engine = create_engine(
-        settings.SQLALCHEMY_DATABASE_URI, poolclass=NullPool, connect_args=connect_args
-    )
+engine_kwargs = (
+    dict(pool_size=15, max_overflow=5, pool_pre_ping=True)
+    if settings.db_connection_pool
+    else dict(poolclass=NullPool)
+)
 
-SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 
-Base = declarative_base()
+class Base(DeclarativeBase):
+    pass
+
+
+def make_engine(uri: str, *, async_: bool):
+    if async_:
+        engine = create_async_engine(
+            uri, **engine_kwargs, connect_args={"ssl": ssl_mode}
+        )
+        session = async_sessionmaker(autocommit=False, autoflush=False, bind=engine)
+    else:
+        engine = create_engine(uri, **engine_kwargs, connect_args={"sslmode": ssl_mode})
+        session = sessionmaker(autocommit=False, autoflush=False, bind=engine)
+    return engine, session
+
+
+db_engine, SessionLocal = make_engine(
+    uri=settings.SQLALCHEMY_DATABASE_URI, async_=settings.db_async_connection
+)
 
 
 @contextmanager
-def get_db_session():
+def db_sync_session():
     db = SessionLocal()
     try:
         yield db
@@ -44,3 +51,16 @@ def get_db_session():
         )
     finally:
         db.close()
+
+
+@asynccontextmanager
+async def db_async_session():
+    async with SessionLocal() as async_session:
+        try:
+            yield async_session
+        except (DBAPIError, IntegrityError) as exc:
+            await async_session.rollback()
+            raise AppException.BadRequestException(
+                error_message=f"DatabaseError({exc.orig.args[0]})",
+                context=f"DatabaseError({exc})",
+            )

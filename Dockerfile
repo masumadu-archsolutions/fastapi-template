@@ -1,32 +1,27 @@
-FROM python:3.10-slim as base
+FROM python:3.12-slim AS base
 
-FROM base as builder
+FROM base AS builder
 
-RUN apt-get update && apt-get upgrade -y && apt-get install python3-dev -y && apt-get install libc-dev && apt-get install gcc -y
+RUN apt-get update && apt-get upgrade -y  \
+    && apt-get install python3-dev -y  \
+    && apt-get install libc-dev  \
+    && apt-get install gcc -y
 
-RUN apt-get install -y git
-
-ARG token=token
-ARG repo=repo
-ARG branch=branch
-
-RUN mkdir /install
+RUN pip install "poetry" && poetry config virtualenvs.in-project true
 
 WORKDIR /install
 
-COPY requirements.txt /requirements.txt
+COPY pyproject.toml poetry.lock README.md ./
 
-RUN pip install --prefix=/install -r /requirements.txt
-
-COPY qnotify_pkg.txt /qnotify_pkg.txt
-
-RUN pip install --prefix=/install git+https://$token@$repo@$branch
+RUN poetry install --no-root
 
 FROM base
 
-ENV PYTHONDONTWRITEBYTECODE 1
+ENV VIRTUAL_ENV=/install/.venv \
+    PATH="/install/.venv/bin:$PATH" \
+    PYTHONDONTWRITEBYTECODE=1
 
-COPY --from=builder /install /usr/local
+COPY --from=builder ${VIRTUAL_ENV} ${VIRTUAL_ENV}
 
 COPY . /app_dir
 
@@ -34,4 +29,4 @@ WORKDIR /app_dir
 
 EXPOSE 8000
 
-CMD "./start_web.sh"
+CMD ["./start_web.sh"]

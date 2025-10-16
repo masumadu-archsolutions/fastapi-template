@@ -1,5 +1,2 @@
-from .recipient_repository import RecipientRepository
-from .recipient_request_repository import RecipientRequestRepository
-from .sender_id_repository import SenderIdRepository
-from .sms_batch_repository import SmsBatchRepository
-from .sms_repository import SmsRepository
+from .async_resource_repository import AsyncResourceRepository
+from .sync_resource_repository import SyncResourceRepository

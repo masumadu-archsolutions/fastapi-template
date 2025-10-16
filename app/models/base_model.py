@@ -1,18 +1,16 @@
+from datetime import datetime
+
 import sqlalchemy as sa
+from sqlalchemy.orm import Mapped, mapped_column
 
 
 class BaseModel:
-    created_at = sa.Column(
-        sa.DateTime(timezone=True), nullable=False, server_default=sa.func.now()
+    created_at: Mapped[datetime] = mapped_column(
+        nullable=True, server_default=sa.func.now()
     )
-    created_by = sa.Column(sa.String, nullable=False)
-    updated_at = sa.Column(
-        sa.DateTime(timezone=True),
-        nullable=False,
-        server_default=sa.func.now(),
-        onupdate=sa.func.now(),
-    )
-    updated_by = sa.Column(sa.String, nullable=False)
-    is_deleted = sa.Column(sa.Boolean, nullable=False, default=False)
-    deleted_by = sa.Column(sa.String, nullable=True)
-    deleted_at = sa.Column(sa.DateTime(timezone=True), nullable=True)
+    created_by: Mapped[str] = mapped_column(nullable=True)
+    updated_at: Mapped[datetime] = mapped_column(nullable=True)
+    updated_by: Mapped[str] = mapped_column(nullable=True)
+    is_deleted: Mapped[bool] = mapped_column(nullable=False, default=False)
+    deleted_by: Mapped[str] = mapped_column(nullable=True)
+    deleted_at: Mapped[datetime] = mapped_column(nullable=True)

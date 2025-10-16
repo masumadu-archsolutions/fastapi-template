@@ -10,9 +10,8 @@ from loguru import logger as loguru_logger
 # Add "app" root to PYTHONPATH so we can import from app i.e. from app import create_app.
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 
-from quantum_notify_auth.exceptions import AppExceptionCase  # noqa: E402
-
 from app import create_app  # noqa: E402
+from app.core.exceptions import AppExceptionCase  # noqa: E402
 from config import settings  # noqa: E402
 
 if __name__ == "__main__":
@@ -38,38 +37,30 @@ if __name__ == "__main__":
 
         app = create_app()
         # Create Application before importing from app
-        from app.controllers.v1 import SmsBatchController
-        from app.repositories import SmsBatchRepository, SmsRepository
+        from app.controllers.v1 import SyncResourceController
+        from app.repositories import SyncResourceRepository
 
         for msg in consumer:
-            message = json.loads(msg.value)
-            data = message.get("data")
-            sms_id = data.get("sms_id")
-            total = len(data.get("recipients"))
+            data = json.loads(msg.value)
             loguru_logger.info(
-                f"SmsRequest[{settings.app_name}({settings.app_env}) | Sms{sms_id, total} | Received]"  # noqa
+                f"KafkaRequest[{settings.app_name}({settings.app_env}) | Received]\n"
             )
             obj_graph = pinject.new_object_graph(
-                modules=None,
-                classes=[
-                    SmsBatchController,
-                    SmsRepository,
-                    SmsBatchRepository,
-                ],
+                modules=None, classes=[SyncResourceController, SyncResourceRepository]
             )
-            sms_batch_controller: SmsBatchController = obj_graph.provide(
-                SmsBatchController
+            resource_controller: SyncResourceController = obj_graph.provide(
+                SyncResourceController
             )
             try:
-                sms_batch_controller.create_sms_batch(obj_data=data)
+                resource_controller.create_resource(obj_data=data)
                 loguru_logger.info(
-                    f"SmsRequest[{settings.app_name}({settings.app_env}) | Sms{sms_id, total} | Successful]\n"  # noqa
+                    f"KafkaRequest[{settings.app_name}({settings.app_env}) | Successful]\n"  # noqa
                 )
             except AppExceptionCase:
                 loguru_logger.error(
-                    f"SmsRequest[{settings.app_name}({settings.app_env}) | Sms{sms_id, total} | Failed]"  # noqa
+                    f"KafkaRequest[{settings.app_name}({settings.app_env}) | Failed]\n"  # noqa
                 )
             consumer.commit()
             loguru_logger.info(
-                f"SmsRequest[{settings.app_name}({settings.app_env}) | Sms{sms_id, total} | Offset_Commit_Successful]"  # noqa
+                f"KafkaRequest[{settings.app_name}({settings.app_env}) | Offset_Commit_Successful]"  # noqa
             )

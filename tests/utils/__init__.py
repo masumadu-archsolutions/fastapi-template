@@ -1,1 +1,1 @@
-from .mock_response import MockResponse, MockSideEffects
+from .mock_response import MockHttpResponse, MockSideEffects

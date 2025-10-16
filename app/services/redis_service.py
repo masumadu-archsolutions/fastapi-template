@@ -1,6 +1,9 @@
-from quantum_notify_auth.exceptions import critical_log, exception_message
+from typing import Any
+
+from loguru import logger as loguru_logger
 from redis.exceptions import RedisError
 
+from app.core.exceptions import exception_message
 from app.core.service_interfaces import CacheServiceInterface
 from app.providers import RedisGenericProvider, RedisSentinelProvider
 from config import settings
@@ -13,33 +16,32 @@ class RedisService(CacheServiceInterface):
         else:
             self.redis = RedisGenericProvider()
 
-    def set(self, name: str, value: str, ex: int = None):
+    def _exec_command(self, operation: str, *args, **kwargs):
+        """Execute a Redis command safely with error logging."""
         try:
-            self.redis.set(name, self.stringify(value), ex)
-            return True
+            return getattr(self.redis, operation)(*args, **kwargs)
         except RedisError as exc:
-            critical_log(exc=exception_message(error="RedisError", message=str(exc)))
-            return False
+            loguru_logger.critical(
+                exception_message(error="RedisError", message=str(exc))
+            )
+            return None
+
+    def set(self, name: str, value: str, ex: int = None):
+        result = self._exec_command(
+            "set", self.stringify(name), self.stringify(value), ex=ex
+        )
+        return result is not None
 
     def get(self, name: str):
-        try:
-            data = self.redis.get(self.stringify(name))
-            return data if data else None
-        except RedisError as exc:
-            critical_log(exc=exception_message(error="RedisError", message=str(exc)))
-            return False
+        return self._exec_command("get", self.stringify(name))
 
     def delete(self, name: str):
-        try:
-            self.redis.delete(self.stringify(name))
-            return True
-        except RedisError as exc:
-            critical_log(exc=exception_message(error="RedisError", message=str(exc)))
-            return False
+        result = self._exec_command("delete", self.stringify(name))
+        return result is not None
 
     def get_client(self):
         return self.redis.get_client()
 
     # noinspection PyMethodMayBeStatic
-    def stringify(self, key: str):
+    def stringify(self, key: Any):
         return str(key) if not isinstance(key, str) else key

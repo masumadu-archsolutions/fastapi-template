@@ -1,11 +1,1 @@
-from .sender_id_schema import AddSenderIdSchema, QuerySenderIdSchema, SenderIdSchema
-from .sms_schema import (
-    RecipientSchema,
-    RecipientSmsSchema,
-    SendOdooSmsSchema,
-    SendSmsSchema,
-    SmsBatchSchema,
-    SmsQuerySchema,
-    SmsResponseSchema,
-    SmsSchema,
-)
+from .resource_schema import CreateResourceSchema, ResourceSchema, UpdateResourceSchema

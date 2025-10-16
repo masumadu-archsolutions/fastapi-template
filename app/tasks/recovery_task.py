@@ -1,16 +1,15 @@
 from amqp import exceptions as amqp_exc
 from kombu import Exchange, Queue
 from kombu import exceptions as kombu_exc
-from quantum_notify_auth.constants import SMS_RECOVERY_TASK
-from quantum_notify_auth.exceptions import AppException
 
 from app.celery_app import celery
+from app.core.exceptions import AppException
 
 
 def send_to_recovery_queue(
     data: dict,
     queue: str,
-    task_name: str = SMS_RECOVERY_TASK,
+    task_name: str = "task name",
     queue_type: str = "direct",
 ):
     data["metadata"] = {**data.get("metadata", {}), "queue": queue}

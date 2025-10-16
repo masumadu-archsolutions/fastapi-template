@@ -3,12 +3,13 @@ from pathlib import Path
 
 from dotenv import load_dotenv
 from pydantic_settings import BaseSettings
-from quantum_notify_auth import constants
+
+from app import constants
 
 
 class BaseConfig(BaseSettings):
     # general application settings
-    app_name: str = "Sms Gateway Service"
+    app_name: str = "FastApi Template"
     app_env: str = ""
     app_root: str = str(Path(__file__).parent)
     log_header: str = f"{app_name} Log"
@@ -22,6 +23,7 @@ class BaseConfig(BaseSettings):
     db_port: int = 5432
     db_ssl: bool = True
     db_connection_pool: bool = True
+    db_async_connection: bool = False
     # redis server configuration
     redis_server: str = ""
     redis_port: int = 6379
@@ -43,13 +45,14 @@ class BaseConfig(BaseSettings):
     default_mail_sender_address: str = ""
     default_mail_sender_password: str = ""
     # keycloak configuration
-    jwt_algorithms: list = ["HS256", "RS256"]
-    jwt_public_key: str = ""
+    keycloak_client_id: str = ""
+    keycloak_client_secret: str = ""
     keycloak_uri: str = ""
     keycloak_realm: str = ""
-    # inter service http request
-    internal_service_ssl: bool = True
-    user_service_base_url: str = ""
+    keycloak_realm_admin_username: str = ""
+    keycloak_realm_admin_password: str = ""
+    jwt_algorithms: list = ["HS256", "RS256"]
+    jwt_public_key: str = ""
     # kafka configuration
     kafka_bootstrap_servers: str = ""
     kafka_server_username: str = ""
@@ -57,11 +60,17 @@ class BaseConfig(BaseSettings):
     kafka_subscription: str = ""
     kafka_security_protocol: str = "SASL_PLAINTEXT"
     kafka_sasl_mechanism: str = "SCRAM-SHA-512"
-    # sms limit
-    max_sms_limit: int = 10
 
     @property
     def SQLALCHEMY_DATABASE_URI(self):  # noqa
+        if self.db_async_connection:
+            return "postgresql+asyncpg://{db_user}:{password}@{host}:{port}/{db_name}".format(  # noqa
+                db_user=self.db_user,
+                host=self.db_host,
+                password=self.db_password,
+                port=self.db_port,
+                db_name=self.db_name,
+            )
         return "postgresql+psycopg2://{db_user}:{password}@{host}:{port}/{db_name}".format(  # noqa
             db_user=self.db_user,
             host=self.db_host,
@@ -98,6 +107,14 @@ class TestingConfig(BaseConfig):
 
     @property
     def SQLALCHEMY_DATABASE_URI(self):  # noqa
+        if self.db_async_connection:
+            return "postgresql+asyncpg://{db_user}:{password}@{host}:{port}/{db_name}".format(  # noqa
+                db_user=self.test_db_user,
+                host=self.test_db_host,
+                password=self.test_db_password,
+                port=self.test_db_port,
+                db_name=self.test_db_name,
+            )
         return "postgresql+psycopg2://{db_user}:{password}@{host}:{port}/{db_name}".format(  # noqa
             db_user=self.test_db_user,
             host=self.test_db_host,

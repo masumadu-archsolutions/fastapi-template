@@ -1,33 +1,29 @@
 from logging.config import dictConfig
 
-from fastapi import Depends, FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import RedirectResponse
 from fastapi_pagination import add_pagination
-from quantum_notify_auth import QuantumNotifyAuth
-from quantum_notify_auth.auth import auth
-from quantum_notify_auth.exceptions import AppExceptionCase, app_exception_handler
-from quantum_notify_auth.log import log_config
 from sqlalchemy.exc import DBAPIError
 
 from app import api
-from app.core.database import get_db_session
+from app.core.exceptions import AppExceptionCase, app_exception_handler
 from app.core.extensions import celery
+from app.core.log import log_config
 from app.producer import KafkaPublisher
 from app.services import RedisService
 from config import settings
 
 
 def create_app(**kwargs):
-    dictConfig(log_config(settings))
+    dictConfig(log_config())
     app = FastAPI(
         title=settings.app_name,
-        description="entry point for clients to submit sms requests.",
+        description="entry point for clients to submit resource requests.",
         version="1.0.0",
-        docs_url="/sms/gateway",
-        openapi_url="/sms/gateway/openapi.json",
-        dependencies=[Depends(auth)],
+        docs_url="/resource",
+        openapi_url="/resource/openapi.json",
     )
     register_api_routers(app)
     register_middlewares(app)
@@ -41,7 +37,7 @@ def register_api_routers(app: FastAPI):
 
     @app.get("/", include_in_schema=False)
     def index():
-        return RedirectResponse("/sms/gateway")
+        return RedirectResponse("/resource")
 
     return None
 
@@ -58,7 +54,6 @@ def register_middlewares(app: FastAPI):
 
 def register_extensions(app: FastAPI):
     add_pagination(app)
-    QuantumNotifyAuth.init(app, settings, RedisService)
 
     @app.exception_handler(HTTPException)
     def handle_http_exception(request, exc):
