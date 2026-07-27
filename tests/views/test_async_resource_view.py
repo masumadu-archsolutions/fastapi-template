@@ -1,6 +1,6 @@
 import pytest
 
-from app.api.api_v1.endpoints import async_resource_base_url
+from app.api.api_v1.public import async_resource_base_url
 from tests.async_base_test_case import AsyncBaseTestCase
 
 

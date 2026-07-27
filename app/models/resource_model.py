@@ -4,10 +4,10 @@ from sqlalchemy.orm import Mapped, mapped_column
 
 from app.core.database import Base
 
-from .base_model import BaseModel
+from .mixins import AuditMixin, SoftDeleteMixin
 
 
-class ResourceModel(Base, BaseModel):
+class ResourceModel(Base, AuditMixin, SoftDeleteMixin):
     __tablename__ = "resources"
 
     id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)

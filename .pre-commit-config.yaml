@@ -11,7 +11,7 @@ repos:
         always_run: true
 
   - repo: https://github.com/pre-commit/pre-commit-hooks
-    rev: v4.4.0
+    rev: v6.0.0
     hooks:
         - id: check-yaml
         - id: end-of-file-fixer
@@ -26,7 +26,7 @@ repos:
         - id: check-docstring-first
 
   - repo: https://github.com/PyCQA/autoflake
-    rev: v2.0.1
+    rev: v2.3.3
     hooks:
       - id: autoflake
         args: [
@@ -35,12 +35,12 @@ repos:
         ]
 
   - repo: https://github.com/psf/black
-    rev: 25.9.0
+    rev: 26.5.1
     hooks:
       - id: black
 
   - repo: https://github.com/PyCQA/flake8
-    rev: 6.0.0
+    rev: 7.3.0
     hooks:
       - id: flake8
         name: flake8 except __init__.py
@@ -53,7 +53,7 @@ repos:
         additional_dependencies: ["flake8-bugbear==20.1.4"]
 
   - repo: https://github.com/pycqa/isort
-    rev: 7.0.0
+    rev: 9.0.0b1
     hooks:
       - id: isort
         name: isort (python)

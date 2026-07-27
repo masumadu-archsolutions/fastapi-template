@@ -60,6 +60,11 @@ class BaseConfig(BaseSettings):
     kafka_subscription: str = ""
     kafka_security_protocol: str = "SASL_PLAINTEXT"
     kafka_sasl_mechanism: str = "SCRAM-SHA-512"
+    # encryption configuration
+    encryption_algorithm: str = ""
+    encryption_method: str = ""
+    encrypted_request_ttl_secs: int = 300
+    current_encryption_id: str = ""
 
     @property
     def SQLALCHEMY_DATABASE_URI(self):  # noqa

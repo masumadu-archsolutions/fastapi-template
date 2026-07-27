@@ -1,0 +1,2 @@
+from .async_internal_view import async_internal_base_url, async_internal_router
+from .sync_internal_view import sync_internal_base_url, sync_internal_router

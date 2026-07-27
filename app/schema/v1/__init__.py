@@ -1,1 +1,2 @@
+from .encrypted_resource_schema import EncryptedResourceSchema
 from .resource_schema import CreateResourceSchema, ResourceSchema, UpdateResourceSchema

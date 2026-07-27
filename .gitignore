@@ -153,10 +153,10 @@ cython_debug/
 *public_key.pub
 
 # other files to ignore
-.ignore*
+*ignore*
 *.bak
 *.dat
 *.dir
 *.prof
-
+keys
 qnotify_pkg.sh

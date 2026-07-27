@@ -1,2 +1,3 @@
 from .async_resource_controller import AsyncResourceController
+from .encrypted_resource_controller import EncryptedResourceController
 from .sync_resource_controller import SyncResourceController

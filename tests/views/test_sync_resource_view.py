@@ -1,6 +1,6 @@
 import pytest
 
-from app.api.api_v1.endpoints import sync_resource_base_url
+from app.api.api_v1.public import sync_resource_base_url
 from tests.base_test_case import BaseTestCase
 
 

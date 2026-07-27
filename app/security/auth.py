@@ -2,9 +2,9 @@ from fastapi import Request
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from fastapi.security.api_key import APIKeyHeader
 
+from app.core.context import set_current_user_id
 from app.core.exceptions import AppException
-
-from .utils import decode_keycloak_token
+from app.utils.utils import decode_keycloak_token
 
 
 class KeycloakJwtAuthentication(HTTPBearer):
@@ -20,6 +20,7 @@ class KeycloakJwtAuthentication(HTTPBearer):
                     error_message=f"AuthenticationSchemeError({credentials.scheme})"
                 )
             payload = decode_keycloak_token(token=credentials.credentials)
+            set_current_user_id(payload.get("user_id"))
             return payload
         if self.raise_exception:
             raise AppException.UnauthorizedException(
